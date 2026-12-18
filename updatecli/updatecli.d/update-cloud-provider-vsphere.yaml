@@ -3,7 +3,7 @@ name: "Update cloud-provider-vsphere version"
 
 sources:
   upstream:
-    name: Get the three latest cloud-provider-vsphere minor versions
+    name: Get the four latest cloud-provider-vsphere minor versions
     kind: shell
     spec:
       shell: /bin/bash
@@ -17,11 +17,11 @@ sources:
             jq -r '[.[] | select(.draft | not) | select(.prerelease | not) | .tag_name | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))] | .[]' |
             sort -Vr |
             awk -F. '!seen[$1 FS $2]++' |
-            head -n 3
+            head -n 4
         })"
 
-        if [[ "$(printf '%s\n' "$versions" | wc -l)" -ne 3 ]]; then
-          echo "Expected three cloud-provider-vsphere minor versions, found: $versions" >&2
+        if [[ "$(printf '%s\n' "$versions" | wc -l)" -ne 4 ]]; then
+          echo "Expected four cloud-provider-vsphere minor versions, found: $versions" >&2
           exit 1
         fi
 
@@ -29,7 +29,7 @@ sources:
 
 targets:
   tagfile:
-    name: "Bump the three latest cloud-provider-vsphere minor versions in TAG"
+    name: "Bump the four latest cloud-provider-vsphere minor versions in TAG"
     kind: file
     sourceid: upstream
     scmid: default
