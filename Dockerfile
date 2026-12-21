@@ -7,9 +7,8 @@ FROM --platform=$BUILDPLATFORM rancher/mirrored-tonistiigi-xx:1.6.1 AS xx
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS builder
 # copy xx scripts to the build stage
 COPY --from=xx / /
-RUN apk add --no-cache file make git clang lld
+RUN apk add --no-cache file git
 ARG TARGETPLATFORM
-RUN set -x && xx-apk --no-cache add musl-dev gcc lld
 
 ARG PKG=github.com/kubernetes/cloud-provider-vsphere
 ARG TAG
@@ -23,11 +22,9 @@ RUN go-mod-replacer -local ./go-mod-overrides
 # cross-compilation setup
 ARG TARGETARCH
 RUN xx-go --wrap && \
-    go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/usr/local/bin/vsphere-cloud-controller-manager" ./cmd/vsphere-cloud-controller-manager
+    GOFIPS140=v1.26.0 go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/usr/local/bin/vsphere-cloud-controller-manager" ./cmd/vsphere-cloud-controller-manager
 RUN xx-verify --static /usr/local/bin/vsphere-cloud-controller-manager
-RUN if [ "$(xx-info arch)" = "amd64" ]; then \
-        go-assert-boring.sh /usr/local/bin/vsphere-cloud-controller-manager; \
-    fi
+RUN go-assert-fips.sh /usr/local/bin/vsphere-cloud-controller-manager
 
 # vSphere Cloud Controller Manager (CPI)
 FROM ${BCI_IMAGE} AS vsphere-cloud-controller-manager
